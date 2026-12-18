@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080f">
+  <title>Atlas | Enterprise Knowledge</title>
+
+  <!-- Fast font loading for Space Grotesk, Inter, and JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link rel="stylesheet" href="/static/css/styles.css?v=genz-1">
+</head>
+<body>
+  <div class="shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary sidebar">
+      <div class="logo">
+        ✦ <span>ATLAS</span>
+        <small>Enterprise AI</small>
+      </div>
+
+      <div class="eyebrow">Workspace</div>
+      <nav class="nav-group" aria-label="Workspace sections">
+        <button type="button" class="nav active" id="chatTab" aria-controls="chatView">
+          <span aria-hidden="true">◈</span> Knowledge chat
+        </button>
+        <button type="button" class="nav" id="docsTab" aria-controls="docsView">
+          <span aria-hidden="true">▤</span> Documents
+        </button>
+        <button type="button" class="nav" id="approvalTab" aria-controls="approvalView">
+          <span aria-hidden="true">✓</span> Approvals
+        </button>
+        <button type="button" class="nav" id="adminTab" aria-controls="adminView">
+          <span aria-hidden="true">◫</span> Metrics
+        </button>
+      </nav>
+
+      <div class="sidebottom">
+        <div>Single-workspace demo · No login</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main>
+      <header>
+        <div>
+          <span class="eyebrow">Your Workspace / Knowledge</span>
+          <h1 id="heading">Ask your organization's knowledge</h1>
+        </div>
+        <div class="pill">AWS-powered</div>
+      </header>
+
+      <!-- Chat View -->
+      <section id="chatView" class="panel" aria-label="Knowledge chat">
+        <div class="chat-topbar">
+          <span class="eyebrow">Grounded Q&amp;A</span>
+          <button type="button" id="newChat">+ New conversation</button>
+        </div>
+
+        <div class="hero">
+          <div class="spark" aria-hidden="true">✦</div>
+          <h2>What can I help you find?</h2>
+          <p>Ask questions about your approved documents. Every answer comes backed with source passages.</p>
+          <div class="suggestions">
+            <button type="button" data-q="What is our leave policy?">Leave policy ↗</button>
+            <button type="button" data-q="Summarize the onboarding process">Onboarding ↗</button>
+            <button type="button" data-q="What are the IT security rules?">IT security ↗</button>
+          </div>
+        </div>
+
+        <div id="messages" aria-live="polite" aria-label="Conversation messages"></div>
+
+        <form id="chatForm" class="composer">
+          <textarea
+            id="question"
+            rows="1"
+            placeholder="Ask a question about company knowledge... (Enter to send, Shift+Enter for new line)"
+            aria-label="Ask a question"
+            required
+          ></textarea>
+          <button type="submit">Send ↗</button>
+        </form>
+        <div class="hint">Answers may be inaccurate. Verify source passages before taking action.</div>
+      </section>
+
+      <!-- Documents View -->
+      <section id="docsView" class="panel hidden" aria-label="Document management">
+        <div class="section-header">
+          <div>
+            <h2>Knowledge library</h2>
+            <p>Upload an approved PDF, DOCX, TXT, or Markdown file (max 10 MB). Use non-sensitive demo documents only.</p>
+          </div>
+        </div>
+
+        <form id="uploadForm">
+          <input id="file" type="file" accept=".pdf,.docx,.txt,.md" aria-label="Select document to upload" required>
+          <button type="submit">Upload document ↗</button>
+        </form>
+
+        <div id="docs" aria-live="polite"></div>
+      </section>
+
+      <!-- Approvals View -->
+      <section id="approvalView" class="panel hidden" aria-label="Approval requests">
+        <div class="section-header">
+          <div>
+            <h2>Human-in-the-loop approvals</h2>
+            <p>Review pending requests. Approving records a decision only; no document is deleted or exported.</p>
+          </div>
+          <button type="button" id="refreshApprovals">↻ Refresh</button>
+        </div>
+        <div id="approvalSummary" role="status"></div>
+        <div id="approvalList" aria-live="polite"></div>
+      </section>
+
+      <!-- Metrics View -->
+      <section id="adminView" class="panel hidden" aria-label="Operational metrics">
+        <div class="metrics-grid">
+          <div class="metric-block">
+            <h2>Workspace metrics</h2>
+            <pre id="metrics">Loading metrics...</pre>
+          </div>
+          <div class="metric-block">
+            <h2>Guardrail events</h2>
+            <pre id="guardrailMetrics">Loading guardrail metrics...</pre>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="/static/js/app.js?v=genz-1" defer></script>
+</body>
+</html>
