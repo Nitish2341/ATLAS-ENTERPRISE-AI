@@ -2,91 +2,132 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07080f">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Atlas | Enterprise Knowledge</title>
-
-  <!-- Fast font loading for Space Grotesk, Inter, and JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link rel="stylesheet" href="/static/css/styles.css?v=genz-1">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css?v=chat-scroll-2">
 </head>
 <body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+
   <div class="shell">
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar" aria-label="Primary sidebar">
-      <div class="logo">
-        ✦ <span>ATLAS</span>
-        <small>Enterprise AI</small>
+    <aside class="sidebar">
+      <div class="brand" aria-label="Atlas Enterprise AI">
+        <div class="brand-mark">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="atlasGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#c4ff4d"/>
+                <stop offset="50%" stop-color="#22d3ee"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="32" height="32" rx="10" stroke="url(#atlasGrad)" stroke-width="1.8" fill="rgba(12,17,30,0.9)"/>
+            <path d="M18 8L27 25.5H22.2L18 17.2L13.8 25.5H9L18 8Z" fill="url(#atlasGrad)"/>
+            <circle cx="18" cy="24.5" r="2.3" fill="#f8fafc"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ATLAS</span>
+          <small>KNOWLEDGE OS</small>
+        </div>
       </div>
 
-      <div class="eyebrow">Workspace</div>
-      <nav class="nav-group" aria-label="Workspace sections">
-        <button type="button" class="nav active" id="chatTab" aria-controls="chatView">
-          <span aria-hidden="true">◈</span> Knowledge chat
+      <div class="eyebrow">WORKSPACE</div>
+      <nav class="nav-group" aria-label="Workspace views">
+        <button class="nav active" id="chatTab">
+          <span class="nav-ico" aria-hidden="true">◈</span>
+          <span>Knowledge chat</span>
         </button>
-        <button type="button" class="nav" id="docsTab" aria-controls="docsView">
-          <span aria-hidden="true">▤</span> Documents
+        <button class="nav" id="docsTab">
+          <span class="nav-ico" aria-hidden="true">▤</span>
+          <span>Documents</span>
         </button>
-        <button type="button" class="nav" id="approvalTab" aria-controls="approvalView">
-          <span aria-hidden="true">✓</span> Approvals
+        <button class="nav" id="approvalTab">
+          <span class="nav-ico" aria-hidden="true">✓</span>
+          <span>Approvals</span>
+          <span id="approvalCount" class="nav-badge hidden">0</span>
         </button>
-        <button type="button" class="nav" id="adminTab" aria-controls="adminView">
-          <span aria-hidden="true">◫</span> Metrics
+        <button class="nav" id="adminTab">
+          <span class="nav-ico" aria-hidden="true">◫</span>
+          <span>Metrics</span>
         </button>
       </nav>
 
       <div class="sidebottom">
-        <div>Single-workspace demo · No login</div>
+        <div class="shortcut-card">
+          <div class="shortcut-row"><span>Quick focus</span><kbd>Ctrl K</kbd></div>
+          <div class="shortcut-row"><span>Send prompt</span><kbd>Enter</kbd></div>
+          <div class="shortcut-row"><span>New line</span><kbd>Shift ↵</kbd></div>
+        </div>
+        <div class="workspace-meta">
+          <span class="status-dot"></span>
+          <span>Single-workspace · No login</span>
+        </div>
       </div>
     </aside>
 
-    <!-- Main Workspace -->
     <main>
-      <header>
-        <div>
-          <span class="eyebrow">Your Workspace / Knowledge</span>
-          <h1 id="heading">Ask your organization's knowledge</h1>
+      <header class="topbar">
+        <div class="title-block">
+          <span class="eyebrow">YOUR WORKSPACE / KNOWLEDGE</span>
+          <div class="title-orbit">
+            <h1 id="heading">Ask your organization's knowledge</h1>
+          </div>
         </div>
-        <div class="pill">AWS-powered</div>
+        <div class="pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>AWS-powered</span>
+        </div>
       </header>
 
       <!-- Chat View -->
-      <section id="chatView" class="panel" aria-label="Knowledge chat">
-        <div class="chat-topbar">
-          <span class="eyebrow">Grounded Q&amp;A</span>
-          <button type="button" id="newChat">+ New conversation</button>
+      <section id="chatView" class="panel">
+        <div class="chat-toolbar">
+          <div class="chat-status">
+            <span class="badge-chip">Evidence-grounded</span>
+            <span class="muted-note">Verified sources attached to every reply</span>
+          </div>
+          <button type="button" id="newChat" class="btn-ghost">+ New conversation</button>
         </div>
 
-        <div class="hero">
-          <div class="spark" aria-hidden="true">✦</div>
+        <div class="hero" id="chatHero">
+          <div class="spark-ring" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 4L23.5 16.5L36 20L23.5 23.5L20 36L16.5 23.5L4 20L16.5 16.5L20 4Z" fill="url(#atlasGrad)"/>
+            </svg>
+          </div>
           <h2>What can I help you find?</h2>
-          <p>Ask questions about your approved documents. Every answer comes backed with source passages.</p>
+          <p>Ask questions about your approved documents. Every answer cites its exact evidence.</p>
           <div class="suggestions">
-            <button type="button" data-q="What is our leave policy?">Leave policy ↗</button>
-            <button type="button" data-q="Summarize the onboarding process">Onboarding ↗</button>
-            <button type="button" data-q="What are the IT security rules?">IT security ↗</button>
+            <button type="button" data-q="What is our leave policy?">
+              <span>Leave policy</span><span class="arrow">↗</span>
+            </button>
+            <button type="button" data-q="Summarize the onboarding process">
+              <span>Onboarding process</span><span class="arrow">↗</span>
+            </button>
+            <button type="button" data-q="What are the IT security rules?">
+              <span>IT security rules</span><span class="arrow">↗</span>
+            </button>
           </div>
         </div>
 
-        <div id="messages" aria-live="polite" aria-label="Conversation messages"></div>
+        <div id="messages" aria-live="polite"></div>
 
         <form id="chatForm" class="composer">
-          <textarea
-            id="question"
-            rows="1"
-            placeholder="Ask a question about company knowledge... (Enter to send, Shift+Enter for new line)"
-            aria-label="Ask a question"
-            required
-          ></textarea>
-          <button type="submit">Send ↗</button>
+          <textarea id="question" rows="1" placeholder="Ask anything about company docs... (Press Enter to send)" required></textarea>
+          <button type="submit" class="btn-primary">
+            <span>Send</span>
+            <span class="arrow">↗</span>
+          </button>
         </form>
         <div class="hint">Answers may be inaccurate. Verify source passages before taking action.</div>
       </section>
 
       <!-- Documents View -->
-      <section id="docsView" class="panel hidden" aria-label="Document management">
+      <section id="docsView" class="panel hidden">
         <div class="section-header">
           <div>
             <h2>Knowledge library</h2>
@@ -94,36 +135,52 @@
           </div>
         </div>
 
-        <form id="uploadForm">
-          <input id="file" type="file" accept=".pdf,.docx,.txt,.md" aria-label="Select document to upload" required>
-          <button type="submit">Upload document ↗</button>
+        <form id="uploadForm" class="upload-bar">
+          <label for="file" class="file-drop">
+            <input id="file" type="file" accept=".pdf,.docx,.txt,.md" required>
+            <span class="file-icon" aria-hidden="true">⇪</span>
+            <span id="fileLabel" class="file-label">Choose a PDF, DOCX, TXT, or MD file...</span>
+          </label>
+          <button type="submit" class="btn-primary">Upload document</button>
         </form>
 
-        <div id="docs" aria-live="polite"></div>
+        <div id="docs" class="docs-grid"></div>
       </section>
 
       <!-- Approvals View -->
-      <section id="approvalView" class="panel hidden" aria-label="Approval requests">
+      <section id="approvalView" class="panel hidden">
         <div class="section-header">
           <div>
             <h2>Human-in-the-loop approvals</h2>
             <p>Review pending requests. Approving records a decision only; no document is deleted or exported.</p>
           </div>
-          <button type="button" id="refreshApprovals">↻ Refresh</button>
+          <button type="button" id="refreshApprovals" class="btn-ghost">↻ Refresh</button>
         </div>
         <div id="approvalSummary" role="status"></div>
         <div id="approvalList" aria-live="polite"></div>
       </section>
 
-      <!-- Metrics View -->
-      <section id="adminView" class="panel hidden" aria-label="Operational metrics">
+      <!-- Admin / Metrics View -->
+      <section id="adminView" class="panel hidden">
+        <div class="section-header">
+          <div>
+            <h2>Operational telemetry</h2>
+            <p>Real-time workspace metrics and guardrail activity logs.</p>
+          </div>
+        </div>
         <div class="metrics-grid">
-          <div class="metric-block">
-            <h2>Workspace metrics</h2>
+          <div class="code-card">
+            <div class="code-card-head">
+              <h3>Workspace metrics</h3>
+              <span class="code-tag">JSON</span>
+            </div>
             <pre id="metrics">Loading metrics...</pre>
           </div>
-          <div class="metric-block">
-            <h2>Guardrail events</h2>
+          <div class="code-card">
+            <div class="code-card-head">
+              <h3>Guardrail events</h3>
+              <span class="code-tag">LIVE</span>
+            </div>
             <pre id="guardrailMetrics">Loading guardrail metrics...</pre>
           </div>
         </div>
@@ -133,6 +190,6 @@
     </main>
   </div>
 
-  <script src="/static/js/app.js?v=genz-1" defer></script>
+  <script src="/static/js/app.js?v=chat-scroll-2"></script>
 </body>
 </html>
