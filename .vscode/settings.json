@@ -17,5 +17,6 @@
             "database": "atlas_ai_5diz",
             "username": "atlas_user"
         }
-    ]
+    ],
+    "python.terminal.useEnvFile": true
 }
