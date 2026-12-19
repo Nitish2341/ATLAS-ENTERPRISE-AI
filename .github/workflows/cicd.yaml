@@ -1,4 +1,4 @@
-yaml
+
 name: Atlas Enterprise AI CI/CD
 
 on:
@@ -58,18 +58,24 @@ jobs:
         env:
           AWS_REGION: ${{ vars.AWS_REGION }}
           ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY_NAME }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: |
           set -euo pipefail
 
-          test -n "$AWS_REGION" || {
-            echo "::error::AWS_REGION variable is missing"
-            exit 1
-          }
+          REQUIRED=(
+            AWS_REGION
+            ECR_REPOSITORY
+            AWS_ACCESS_KEY_ID
+            AWS_SECRET_ACCESS_KEY
+          )
 
-          test -n "$ECR_REPOSITORY" || {
-            echo "::error::ECR_REPOSITORY_NAME secret is missing"
-            exit 1
-          }
+          for name in "${REQUIRED[@]}"; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing configuration: $name"
+              exit 1
+            fi
+          done
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -99,7 +105,7 @@ jobs:
 
           docker build -t "$IMAGE" .
 
-          echo "Pushing Docker image to Amazon ECR..."
+          echo "Pushing image to Amazon ECR..."
 
           docker push "$IMAGE"
 
@@ -174,10 +180,10 @@ jobs:
           docker pull "$IMAGE"
 
       # ----------------------------------------
-      # VALIDATE APPLICATION SECRETS
+      # VALIDATE APPLICATION CONFIGURATION
       # ----------------------------------------
 
-      - name: Validate Application Secrets
+      - name: Validate Application Configuration
         env:
           AWS_REGION: ${{ vars.AWS_REGION }}
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
@@ -227,12 +233,12 @@ jobs:
 
           for name in "${REQUIRED[@]}"; do
             if [ -z "${!name:-}" ]; then
-              echo "::error::Missing Environment Secret or Variable: $name"
+              echo "::error::Missing configuration: $name"
               exit 1
             fi
           done
 
-          echo "All required application configuration values are available"
+          echo "All application configuration values are available"
 
       # ----------------------------------------
       # STOP EXISTING CONTAINER
@@ -272,7 +278,7 @@ jobs:
           # PostgreSQL
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
-          # RIUS Observability
+          # RIUS
           RIUS_API_KEY: ${{ secrets.RIUS_API_KEY }}
           RIUS_SERVICE_NAME: ${{ secrets.RIUS_SERVICE_NAME }}
           RIUS_DISABLED: ${{ secrets.RIUS_DISABLED }}
@@ -319,7 +325,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "Waiting for application to start..."
+          echo "Waiting for application startup..."
 
           sleep 10
 
