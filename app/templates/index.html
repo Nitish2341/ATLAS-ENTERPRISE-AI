@@ -1,15 +1,169 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atlas | Enterprise Knowledge</title><link rel="stylesheet" href="/static/css/styles.css?v=chat-scroll-1"></head>
-<body><div class="shell"><aside class="sidebar"><div class="logo">✦ <span>ATLAS</span><small>Enterprise AI</small></div>
-<div class="eyebrow">WORKSPACE</div><button class="nav active" id="chatTab">◈ &nbsp; Knowledge chat</button>
-<button class="nav" id="docsTab">▤ &nbsp; Documents</button><button class="nav" id="approvalTab">✓ &nbsp; Approvals</button><button class="nav" id="adminTab">◫ &nbsp; Metrics</button>
-<div class="sidebottom">Single-workspace demo · No login</div></aside>
-<main><header><div><span class="eyebrow">YOUR WORKSPACE / KNOWLEDGE</span><h1 id="heading">Ask your organization's knowledge</h1></div><div class="pill">● AWS-powered</div></header>
-<section id="chatView" class="panel"><div class="hero"><div class="spark">✦</div><h2>What can I help you find?</h2><p>Ask questions about your approved documents. Every answer includes its evidence.</p>
-<div class="suggestions"><button data-q="What is our leave policy?">Leave policy ↗</button><button data-q="Summarize the onboarding process">Onboarding ↗</button><button data-q="What are the IT security rules?">IT security ↗</button></div></div>
-<button type="button" id="newChat">+ New conversation</button><div id="messages" aria-live="polite"></div><form id="chatForm" class="composer"><textarea id="question" rows="2" placeholder="Ask a question about company knowledge..." required></textarea><button type="submit">Send ↗</button></form><div class="hint">Answers may be inaccurate. Verify source passages before taking action.</div></section>
-<section id="docsView" class="panel hidden"><h2>Knowledge library</h2><p>Upload an approved PDF, DOCX, TXT or Markdown file. Use non-sensitive demo documents only.</p><form id="uploadForm"><input id="file" type="file" accept=".pdf,.docx,.txt,.md" required><button>Upload document</button></form><div id="docs"></div></section>
-<section id="approvalView" class="panel hidden"><div class="section-header"><div><h2>Human-in-the-loop approvals</h2><p>Review pending requests. Approving records a decision only; no document is deleted or exported.</p></div><button type="button" id="refreshApprovals">Refresh</button></div><div id="approvalSummary" role="status"></div><div id="approvalList" aria-live="polite"></div></section>
-<section id="adminView" class="panel hidden"><h2>Workspace metrics</h2><pre id="metrics">Loading metrics...</pre><h2>Guardrail events</h2><pre id="guardrailMetrics">Loading guardrail metrics...</pre></section>
-<div id="toast" role="status"></div></main></div>
-<script src="/static/js/app.js?v=chat-scroll-1"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Atlas | Enterprise Knowledge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css?v=ui-upgrade-2">
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <!-- Rotating gradient border brand badge -->
+      <div class="logo-ring">
+        <div class="logo">
+          <span class="logo-mark" aria-hidden="true">✦</span>
+          <div class="logo-text">
+            <span>ATLAS</span>
+            <small>Enterprise AI</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="eyebrow">WORKSPACE</div>
+      <nav class="nav-group" aria-label="Workspace navigation">
+        <button class="nav active" id="chatTab" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Knowledge chat</span>
+        </button>
+
+        <button class="nav" id="docsTab" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>Documents</span>
+        </button>
+
+        <button class="nav" id="approvalTab" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Approvals</span>
+        </button>
+
+        <button class="nav" id="adminTab" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+          </svg>
+          <span>Metrics</span>
+        </button>
+      </nav>
+
+      <div class="sidebottom">
+        <div class="workspace-meta">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Single-workspace demo · No login</span>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="eyebrow">YOUR WORKSPACE / KNOWLEDGE</span>
+          <h1 id="heading">Ask your organization's knowledge</h1>
+        </div>
+        <div class="pill">
+          <span class="pill-dot" aria-hidden="true"></span>
+          AWS-powered
+        </div>
+      </header>
+
+      <!-- Chat View -->
+      <section id="chatView" class="panel">
+        <div class="chat-toolbar">
+          <span class="toolbar-label">Evidence-backed Q&amp;A</span>
+          <button type="button" id="newChat">+ New conversation</button>
+        </div>
+
+        <div class="hero">
+          <div class="spark" aria-hidden="true">✦</div>
+          <h2>What can I help you find?</h2>
+          <p>Ask questions about your approved documents. Every answer includes its evidence.</p>
+          <div class="suggestions">
+            <button type="button" data-q="What is our leave policy?">Leave policy <span>↗</span></button>
+            <button type="button" data-q="Summarize the onboarding process">Onboarding <span>↗</span></button>
+            <button type="button" data-q="What are the IT security rules?">IT security <span>↗</span></button>
+          </div>
+        </div>
+
+        <div id="messages" aria-live="polite"></div>
+
+        <form id="chatForm" class="composer">
+          <textarea id="question" rows="2" placeholder="Ask a question about company knowledge..." required></textarea>
+          <button type="submit">Send <span>↗</span></button>
+        </form>
+        <div class="hint">Answers may be inaccurate. Verify source passages before taking action.</div>
+      </section>
+
+      <!-- Documents View -->
+      <section id="docsView" class="panel hidden">
+        <div class="section-header">
+          <div>
+            <h2>Knowledge library</h2>
+            <p>Upload an approved PDF, DOCX, TXT or Markdown file. Use non-sensitive demo documents only.</p>
+          </div>
+        </div>
+        <form id="uploadForm" class="upload-box">
+          <input id="file" type="file" accept=".pdf,.docx,.txt,.md" required>
+          <button type="submit">Upload document</button>
+        </form>
+        <div id="docs"></div>
+      </section>
+
+      <!-- Approvals View -->
+      <section id="approvalView" class="panel hidden">
+        <div class="section-header">
+          <div>
+            <h2>Human-in-the-loop approvals</h2>
+            <p>Review pending requests. Approving records a decision only; no document is deleted or exported.</p>
+          </div>
+          <button type="button" id="refreshApprovals">Refresh</button>
+        </div>
+        <div id="approvalSummary" role="status"></div>
+        <div id="approvalList" aria-live="polite"></div>
+      </section>
+
+      <!-- Metrics View -->
+      <section id="adminView" class="panel hidden">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-card-header">
+              <h2>Workspace metrics</h2>
+              <span class="metric-tag">LIVE</span>
+            </div>
+            <pre id="metrics">Loading metrics...</pre>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-card-header">
+              <h2>Guardrail events</h2>
+              <span class="metric-tag metric-tag-warn">SAFETY</span>
+            </div>
+            <pre id="guardrailMetrics">Loading guardrail metrics...</pre>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" role="status"></div>
+    </main>
+  </div>
+
+  <script src="/static/js/app.js?v=chat-scroll-1"></script>
+</body>
+</html>
