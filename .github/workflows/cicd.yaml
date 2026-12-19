@@ -1,4 +1,4 @@
-
+yaml
 name: Atlas Enterprise AI CI/CD
 
 on:
@@ -54,12 +54,29 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      - name: Validate AWS Configuration
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY_NAME }}
+        run: |
+          set -euo pipefail
+
+          test -n "$AWS_REGION" || {
+            echo "::error::AWS_REGION variable is missing"
+            exit 1
+          }
+
+          test -n "$ECR_REPOSITORY" || {
+            echo "::error::ECR_REPOSITORY_NAME secret is missing"
+            exit 1
+          }
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ secrets.AWS_REGION }}
+          aws-region: ${{ vars.AWS_REGION }}
 
       - name: Login to Amazon ECR
         id: login-ecr
@@ -79,9 +96,11 @@ jobs:
           IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
 
           echo "Building Docker image..."
+
           docker build -t "$IMAGE" .
 
-          echo "Pushing image to Amazon ECR..."
+          echo "Pushing Docker image to Amazon ECR..."
+
           docker push "$IMAGE"
 
           echo "Docker image pushed successfully"
@@ -108,7 +127,11 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ secrets.AWS_REGION }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # ----------------------------------------
+      # LOGIN TO ECR
+      # ----------------------------------------
 
       - name: Login to Amazon ECR
         uses: aws-actions/amazon-ecr-login@v2
@@ -120,7 +143,7 @@ jobs:
       - name: Construct ECR Image URI
         id: image
         env:
-          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
           ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY_NAME }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
@@ -135,6 +158,7 @@ jobs:
           IMAGE="${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
 
           echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
           echo "ECR image URI constructed successfully"
 
       # ----------------------------------------
@@ -146,6 +170,7 @@ jobs:
           IMAGE: ${{ steps.image.outputs.image }}
         run: |
           set -euo pipefail
+
           docker pull "$IMAGE"
 
       # ----------------------------------------
@@ -154,9 +179,7 @@ jobs:
 
       - name: Validate Application Secrets
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
 
           BEDROCK_EMBED_MODEL: ${{ secrets.BEDROCK_EMBED_MODEL }}
@@ -183,8 +206,6 @@ jobs:
           set -euo pipefail
 
           REQUIRED=(
-            AWS_ACCESS_KEY_ID
-            AWS_SECRET_ACCESS_KEY
             AWS_REGION
             S3_BUCKET
             BEDROCK_EMBED_MODEL
@@ -206,12 +227,12 @@ jobs:
 
           for name in "${REQUIRED[@]}"; do
             if [ -z "${!name:-}" ]; then
-              echo "::error::Missing Environment Secret: $name"
+              echo "::error::Missing Environment Secret or Variable: $name"
               exit 1
             fi
           done
 
-          echo "All required application secrets are available"
+          echo "All required application configuration values are available"
 
       # ----------------------------------------
       # STOP EXISTING CONTAINER
@@ -222,7 +243,7 @@ jobs:
           docker rm -f atlas-enterprise-ai || true
 
       # ----------------------------------------
-      # START NEW CONTAINER WITH GITHUB SECRETS
+      # START NEW CONTAINER
       # ----------------------------------------
 
       - name: Start New Container
@@ -232,8 +253,8 @@ jobs:
           # AWS
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_REGION: ${{ secrets.AWS_REGION }}
-          AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
 
           # Bedrock
@@ -298,6 +319,8 @@ jobs:
         run: |
           set -euo pipefail
 
+          echo "Waiting for application to start..."
+
           sleep 10
 
           if ! docker inspect \
@@ -305,13 +328,18 @@ jobs:
             atlas-enterprise-ai | grep -qx true; then
 
             echo "::error::Container is not running"
+
             docker logs --tail 100 atlas-enterprise-ai
+
             exit 1
           fi
+
+          echo "Checking application health..."
 
           curl --fail --silent --show-error \
             --retry 5 \
             --retry-delay 3 \
+            --retry-connrefused \
             http://127.0.0.1:8000/ \
             > /dev/null
 
@@ -322,5 +350,6 @@ jobs:
       # ----------------------------------------
 
       - name: Clean Unused Docker Images
+        if: always()
         run: |
           docker image prune -f
